@@ -1,3 +1,4 @@
+import { FleetHero } from '../../components/FleetHero';
 import React, { useState } from 'react';
 import { Alert, View, Text } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -32,16 +33,13 @@ export function LoginScreen({ navigation }: Props): React.ReactElement {
       <View style={{ paddingTop: spacing.xxl, paddingBottom: spacing.xl }}>
         <Logo size="lg" />
       </View>
+      <FleetHero />
       <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: font.weight.bold }}>Bon retour</Text>
       <Text style={{ color: color.muted, fontSize: font.size.md, marginTop: spacing.xs, marginBottom: spacing.xl }}>Connectez-vous à votre compte Moveo.</Text>
 
       <View style={{ gap: spacing.md, marginBottom: spacing.xl }}>
         <TextField label="Email"        autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="vous@exemple.com" value={email} onChangeText={setEmail} />
         <TextField label="Mot de passe" secureTextEntry autoComplete="password" placeholder="••••••••" value={password} onChangeText={setPassword} />
-        <Text style={{ color: color.gold, fontSize: font.size.sm, alignSelf: 'flex-end' }}
-          onPress={() => Alert.alert('Bientôt disponible', 'Cette fonctionnalité arrive en v2.')}>
-          Mot de passe oublié ?
-        </Text>
       </View>
 
       <PrimaryButton label="Se connecter" onPress={submit} loading={loading} />

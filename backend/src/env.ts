@@ -1,7 +1,9 @@
 import 'dotenv/config';
 
 function required(name: string, fallback?: string): string {
-  const v = process.env[name] ?? fallback;
+  const productionSecret = process.env.NODE_ENV === 'production' && name.endsWith('_SECRET');
+  const v = process.env[name] ?? (productionSecret ? undefined : fallback);
+  if (productionSecret && (v === fallback || !v || v.length < 32)) throw new Error('Invalid production secret ' + name);
   if (v === undefined || v === '') {
     throw new Error(`Missing env var: ${name}`);
   }

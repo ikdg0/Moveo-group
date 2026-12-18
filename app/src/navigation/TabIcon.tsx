@@ -1,22 +1,18 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../hooks/useTheme';
 import { MainTabsParamList } from './types';
 
-const GLYPHS: Record<keyof MainTabsParamList, string> = {
-  Home:    '⌂',
-  History: '◷',
-  Support: '✱',
-  Profile: '◉',
-};
+const icons = {
+  Home: ['home-outline', 'home'],
+  History: ['calendar-outline', 'calendar'],
+  Support: ['chatbubble-ellipses-outline', 'chatbubble-ellipses'],
+  Profile: ['person-outline', 'person'],
+} as const;
 
 interface Props { name: keyof MainTabsParamList; focused: boolean; }
 
 export function TabIcon({ name, focused }: Props): React.ReactElement {
-  const { color, font } = useTheme();
-  return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', height: 28 }}>
-      <Text style={{ fontSize: 22, fontWeight: font.weight.semibold, color: focused ? color.gold : color.muted }}>{GLYPHS[name]}</Text>
-    </View>
-  );
+  const { color } = useTheme();
+  return <Ionicons name={icons[name][focused ? 1 : 0]} size={23} color={focused ? color.gold : color.muted} />;
 }

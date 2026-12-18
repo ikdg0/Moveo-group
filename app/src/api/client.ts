@@ -31,11 +31,11 @@ async function refreshAccessToken(): Promise<string | null> {
   try {
     const res = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
     const next = res.data?.accessToken as string | undefined;
-    if (!next) return null;
+    if (!next || tokenStore.getRefresh() !== refreshToken) return null;
     tokenStore.setAccess(next);
     return next;
   } catch {
-    tokenStore.clear();
+    if (tokenStore.getRefresh() === refreshToken) tokenStore.clear();
     return null;
   }
 }

@@ -1,4 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { Alert } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { PrimaryButton } from '../../components/PrimaryButton';
+import { services, fare } from '../../constants/services';
+import React, { useCallback, useState } from 'react';
 import { FlatList, RefreshControl, View, Text } from 'react-native';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { ErrorState } from '../../components/ErrorState';
@@ -23,7 +27,20 @@ export function RideHistoryScreen(): React.ReactElement {
     finally { setLoading(false); setRefreshing(false); }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const [busy, setBusy] = useState<string>();
+  const cancel = (booking: Booking) => Alert.alert(
+    booking.status === 'pending' ? 'Annuler cette demande ?' : 'Annuler cette course ?',
+    booking.origin + ' → ' + booking.destination,
+    [{ text: 'Retour', style: 'cancel' }, { text: 'Annuler', style: 'destructive', onPress: async () => {
+      setBusy(booking.id);
+      try {
+        await bookingsApi.cancel(booking.id);
+        await load();
+      } catch (e) { Alert.alert('Annulation impossible', apiErrorMessage(e)); }
+      finally { setBusy(undefined); }
+    }}],
+  );
 
   if (loading) return <Loader />;
   if (error)   return <ScreenContainer><ErrorState message={error} onRetry={() => { setLoading(true); load(); }} /></ScreenContainer>;
@@ -46,7 +63,14 @@ export function RideHistoryScreen(): React.ReactElement {
             <Text style={{ color: color.muted, fontSize: font.size.md, textAlign: 'center' }}>Vos réservations apparaîtront ici.</Text>
           </View>
         }
-        renderItem={({ item }) => <CourseCard booking={item} color={color} />}
+        renderItem={({ item }) => (
+          <View style={{gap: 6}}>
+            <CourseCard booking={item} color={color} />
+            {item.status !== 'cancelled' && Date.parse(item.scheduledAt) > Date.now() &&
+              <PrimaryButton variant="ghost" label={item.status === 'pending' ? 'Annuler la demande' : 'Annuler la course'}
+                disabled={!!busy} loading={busy === item.id} onPress={() => cancel(item)} />}
+          </View>
+        )}
       />
     </ScreenContainer>
   );
@@ -60,6 +84,7 @@ function CourseCard({ booking, color }: { booking: Booking; color: ColorPalette 
 
   return (
     <View style={{ backgroundColor: color.surface, borderColor: color.border, borderWidth: 1, borderRadius: radiusTokens.lg, padding: spacingTokens.lg, gap: spacingTokens.sm }}>
+      <Text style={{color:color.gold, fontWeight:'600'}}>{services[booking.service ?? 'transfer']}{booking.hours ? ' · ' + booking.hours + ' h' : ''}</Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacingTokens.xs }}>
         <Text style={{ color: color.muted, fontSize: fontTokens.size.sm }}>
           {date.toLocaleDateString('fr-BE', { day: '2-digit', month: 'short', year: 'numeric' })} · {date.toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' })}
@@ -78,7 +103,7 @@ function CourseCard({ booking, color }: { booking: Booking; color: ColorPalette 
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacingTokens.sm, paddingTop: spacingTokens.sm, borderTopWidth: 1, borderTopColor: color.border }}>
         <Text style={{ color: color.muted, fontSize: fontTokens.size.sm }}>{vehicle?.name ?? booking.vehicleType}</Text>
-        <Text style={{ color: color.gold, fontSize: fontTokens.size.lg, fontWeight: fontTokens.weight.bold }}>{booking.estimatedPrice.toFixed(2)} €</Text>
+        <Text style={{ color: color.gold, fontSize: fontTokens.size.lg, fontWeight: fontTokens.weight.bold }}>{fare(booking.estimatedPrice)}</Text>
       </View>
     </View>
   );

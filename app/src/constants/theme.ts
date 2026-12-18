@@ -46,7 +46,7 @@ export const lightColors: ColorPalette = {
   muted:           '#6B6B6B',
   success:         '#2D9B68',
   danger:          '#CC2B30',
-  onGold:          '#FFFFFF',
+  onGold:          '#0A0A0A',
   background:      '#FAFAFA',
 };
 

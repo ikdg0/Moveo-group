@@ -1,4 +1,5 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
+import { ServiceOptions } from '../constants/services';
 import { VehicleType } from '../constants/vehicles';
 
 export type AuthStackParamList = {
@@ -7,21 +8,21 @@ export type AuthStackParamList = {
 };
 
 export type BookingStackParamList = {
-  BookingOrigin: { origin?: string; destination?: string } | undefined;
-  BookingDetails: { origin: string; destination: string };
-  VehicleSelection: {
+  BookingOrigin: ServiceOptions & { origin?: string; destination?: string } | undefined;
+  BookingDetails: ServiceOptions & { origin: string; destination: string };
+  VehicleSelection: ServiceOptions & {
     origin: string;
     destination: string;
     scheduledAt: string;
     passengers: number;
   };
-  BookingConfirm: {
+  BookingConfirm: ServiceOptions & {
     origin: string;
     destination: string;
     scheduledAt: string;
     passengers: number;
     vehicleType: VehicleType;
-    estimatedPrice: number;
+    estimatedPrice: number | null;
   };
 };
 

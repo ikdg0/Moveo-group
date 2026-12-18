@@ -1,3 +1,5 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import { Alert, Platform, Pressable, View, Text } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -10,29 +12,28 @@ import { BookingStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<BookingStackParamList, 'BookingDetails'>;
 
-function pad(n: number) { return n.toString().padStart(2, '0'); }
-function isoDate(d: Date) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
-function isoTime(d: Date) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
-function fmtDate(d: Date) { return d.toLocaleDateString('fr-BE', { weekday: 'short', day: '2-digit', month: 'short' }); }
-
 export function BookingDetailsScreen({ navigation, route }: Props): React.ReactElement {
-  const { color, font, radius, spacing } = useTheme();
+  const { color, font, radius, spacing, isDark } = useTheme();
   const def = useMemo(() => { const d = new Date(); d.setHours(d.getHours() + 2, 0, 0, 0); return d; }, []);
   const [destination, setDestination] = useState(route.params.destination);
-  const [dateStr,     setDateStr]     = useState(isoDate(def));
-  const [timeStr,     setTimeStr]     = useState(isoTime(def));
+  const [scheduled, setScheduled] = useState(def);
+  const [picker, setPicker] = useState<'date' | 'time'>();
+  const [hours, setHours] = useState(3);
+  const { service, origin } = route.params;
+  const hourly = service === 'hourly';
   const [passengers,  setPassengers]  = useState(1);
 
   const next = () => {
-    if (!destination.trim()) { Alert.alert('Destination requise'); return; }
-    const parsed = new Date(`${dateStr}T${timeStr}:00`);
-    if (Number.isNaN(parsed.getTime())) { Alert.alert('Date invalide'); return; }
-    if (parsed.getTime() < Date.now() - 60_000) { Alert.alert('Date passée', 'Choisissez une date à venir.'); return; }
-    navigation.navigate('VehicleSelection', { origin: route.params.origin, destination: destination.trim(), scheduledAt: parsed.toISOString(), passengers });
+    const end = destination.trim() || (hourly ? 'Itinéraire libre' : '');
+    if (end.length < 2) return Alert.alert('Destination requise');
+    if (!hourly && end.toLowerCase() === origin.toLowerCase()) return Alert.alert('Choisissez deux adresses différentes.');
+    if (scheduled.getTime() <= Date.now()) return Alert.alert('Choisissez une date à venir.');
+    navigation.navigate('VehicleSelection', { origin, destination: end, scheduledAt: scheduled.toISOString(),
+      passengers, service, hours: hourly ? hours : undefined });
   };
 
   return (
-    <ScreenContainer scroll>
+    <ScreenContainer scroll edges={['left','right','bottom']}>
       <StepBar current={2} labels={['Départ', 'Détails', 'Véhicule', 'Confirmation']} />
       <View style={{ paddingTop: spacing.lg, paddingBottom: spacing.lg, gap: spacing.xs }}>
         <Text style={{ color: color.text, fontSize: font.size.xl, fontWeight: font.weight.bold }}>Détails du trajet</Text>
@@ -50,19 +51,38 @@ export function BookingDetailsScreen({ navigation, route }: Props): React.ReactE
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color.muted }} />
           <View style={{ flex: 1 }}>
-            <TextField placeholder="Destination" value={destination} onChangeText={setDestination} />
+            <TextField maxLength={255} placeholder={hourly ? "Itinéraire libre" : "Destination"} value={destination} onChangeText={setDestination} />
           </View>
         </View>
       </View>
 
-      {/* Date / Heure */}
-      <View style={{ flexDirection: 'row', gap: spacing.md }}>
-        <TextField label="Date (AAAA-MM-JJ)" placeholder="2026-05-25" value={dateStr} onChangeText={setDateStr} containerStyle={{ flex: 1 }} autoCapitalize="none" keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'} />
-        <TextField label="Heure (HH:MM)"     placeholder="09:00"       value={timeStr} onChangeText={setTimeStr} containerStyle={{ flex: 1 }} autoCapitalize="none" keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'} />
+      <View style={{ flexDirection:'row', gap:12 }}>
+        {(['date','time'] as const).map(mode => (
+          <Pressable key={mode} accessibilityRole="button" onPress={() => setPicker(mode)}
+            style={{ flex:1, backgroundColor:color.surface, padding:14, gap:8, borderRadius:radius.md }}>
+            <Ionicons name={mode === 'date' ? 'calendar-outline' : 'time-outline'} color={color.gold} size={20} />
+            <Text style={{ color:color.text, fontSize:16 }}>{mode === 'date'
+              ? scheduled.toLocaleDateString('fr-BE',{day:'numeric', month:'short',year:'numeric'})
+              : scheduled.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'})}</Text>
+          </Pressable>
+        ))}
       </View>
-      <Text style={{ color: color.muted, fontSize: font.size.xs, marginTop: spacing.xs }}>
-        {fmtDate(new Date(`${dateStr}T${timeStr || '00:00'}:00`))}
-      </Text>
+      <Text style={{color:color.muted, marginTop:8}}>Heure locale de votre téléphone</Text>
+      {picker && <>
+        <DateTimePicker value={scheduled} mode={picker} is24Hour
+          minimumDate={picker === 'date' ? new Date() : undefined}
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          themeVariant={isDark ? 'dark' : 'light'}
+          onChange={(event, value) => {
+            if (Platform.OS !== 'ios') setPicker(undefined);
+            if (event.type === 'set' && value) setScheduled(value);
+          }} />
+        {Platform.OS === 'ios' && <PrimaryButton label="Valider" variant="ghost" onPress={() => setPicker(undefined)} />}
+      </>}
+      {hourly && <View style={{ flexDirection:'row', gap:8, marginTop:18 }}>
+        {[3,5,8].map(n => <PrimaryButton key={n} style={{flex:1}} label={n + ' h'}
+          variant={hours === n ? 'gold' : 'outline'} onPress={() => setHours(n)} />)}
+      </View>}
 
       {/* Passagers */}
       <Text style={{ color: color.muted, fontSize: font.size.xs, letterSpacing: 2, textTransform: 'uppercase', marginTop: spacing.xl, marginBottom: spacing.sm }}>Passagers</Text>
@@ -71,7 +91,7 @@ export function BookingDetailsScreen({ navigation, route }: Props): React.ReactE
           <Text style={{ color: color.gold, fontSize: font.size.xl, fontWeight: font.weight.bold }}>−</Text>
         </Pressable>
         <Text style={{ color: color.text, fontSize: font.size.xl, fontWeight: font.weight.semibold }}>{passengers}</Text>
-        <Pressable style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color.background, borderColor: color.gold, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }} onPress={() => setPassengers((p) => Math.min(8, p + 1))}>
+        <Pressable style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color.background, borderColor: color.gold, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }} onPress={() => setPassengers((p) => Math.min(7, p + 1))}>
           <Text style={{ color: color.gold, fontSize: font.size.xl, fontWeight: font.weight.bold }}>+</Text>
         </Pressable>
       </View>

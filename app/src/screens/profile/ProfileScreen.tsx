@@ -28,7 +28,7 @@ export function ProfileScreen(): React.ReactElement {
     phone.trim()     !== (user?.phone     ?? '');
 
   const save = async () => {
-    if (!firstName.trim() || !phone.trim()) { Alert.alert('Champs requis'); return; }
+    if (!firstName.trim() || !lastName.trim() || phone.trim().length < 6) { Alert.alert('Vérifiez votre prénom, votre nom et votre téléphone.'); return; }
     setSaving(true);
     try {
       const updated = await usersApi.update({ firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() });

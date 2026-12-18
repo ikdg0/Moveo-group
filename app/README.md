@@ -26,7 +26,7 @@ src/
 ├── constants/      theme.ts (palette), vehicles.ts, contact.ts
 ├── navigation/     Stacks + Bottom Tabs (auth · main · booking)
 ├── screens/        Écrans (auth · home · booking · history · support · profile)
-├── storage/        Wrapper MMKV (tokens JWT)
+├── storage/        Expo SecureStore (tokens JWT)
 └── store/          Zustand store auth
 ```
 

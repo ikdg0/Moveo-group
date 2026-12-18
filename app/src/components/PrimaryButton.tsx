@@ -16,7 +16,7 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
   const isInactive = disabled || loading;
 
   const base: ViewStyle = {
-    height: 54,
+    minHeight: 54, paddingVertical: 12,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -31,6 +31,7 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
 
   return (
     <Pressable
+      accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: isInactive, busy: loading }}
       onPress={onPress}
       disabled={isInactive}
       style={({ pressed }) => [base, variantStyle, isInactive && styles.disabled, pressed && !isInactive && styles.pressed, style]}
@@ -45,5 +46,5 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
 
 const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
-  pressed:  { opacity: 0.85 },
+  pressed:  { opacity: 0.85, transform: [{scale: 0.98}] },
 });

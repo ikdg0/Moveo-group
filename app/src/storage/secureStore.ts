@@ -1,6 +1,5 @@
-import { MMKV } from 'react-native-mmkv';
+import * as storage from 'expo-secure-store';
 
-const storage = new MMKV({ id: 'moveo-secure' });
 
 const KEYS = {
   access: 'auth.accessToken',
@@ -9,20 +8,20 @@ const KEYS = {
 
 export const tokenStore = {
   setTokens(access: string, refresh: string): void {
-    storage.set(KEYS.access, access);
-    storage.set(KEYS.refresh, refresh);
+    storage.setItem(KEYS.access, access);
+    storage.setItem(KEYS.refresh, refresh);
   },
   setAccess(access: string): void {
-    storage.set(KEYS.access, access);
+    storage.setItem(KEYS.access, access);
   },
-  getAccess(): string | undefined {
-    return storage.getString(KEYS.access);
+  getAccess(): string | null {
+    return storage.getItem(KEYS.access);
   },
-  getRefresh(): string | undefined {
-    return storage.getString(KEYS.refresh);
+  getRefresh(): string | null {
+    return storage.getItem(KEYS.refresh);
   },
   clear(): void {
-    storage.delete(KEYS.access);
-    storage.delete(KEYS.refresh);
+    storage.setItem(KEYS.access, '');
+    storage.setItem(KEYS.refresh, '');
   },
 };

@@ -1,3 +1,5 @@
+import { Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BookingStackParamList } from './types';
@@ -22,7 +24,15 @@ export function BookingNavigator(): React.ReactElement {
         animation: 'slide_from_right',
       }}
     >
-      <Stack.Screen name="BookingOrigin"    component={BookingOriginScreen}    options={{ title: 'Réserver' }} />
+      <Stack.Screen name="BookingOrigin"    component={BookingOriginScreen}    options={({ navigation }) => ({
+        title: 'Réserver',
+        headerLeft: () => (
+          <Pressable accessibilityRole="button" accessibilityLabel="Fermer" hitSlop={12}
+            style={{ marginRight: 12 }} onPress={() => navigation.getParent()?.goBack()}>
+            <Ionicons name="close" color={color.gold} size={26} />
+          </Pressable>
+        ),
+      })} />
       <Stack.Screen name="BookingDetails"   component={BookingDetailsScreen}   options={{ title: 'Détails' }} />
       <Stack.Screen name="VehicleSelection" component={VehicleSelectionScreen} options={{ title: 'Véhicule' }} />
       <Stack.Screen name="BookingConfirm"   component={BookingConfirmScreen}   options={{ title: 'Confirmation' }} />

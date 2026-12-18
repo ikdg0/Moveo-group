@@ -1,3 +1,4 @@
+import type { ServiceOptions } from '../constants/services';
 import type { VehicleType } from '../constants/vehicles';
 
 export interface User {
@@ -16,7 +17,7 @@ export interface AuthResponse {
 
 export type BookingStatus = 'pending' | 'confirmed' | 'cancelled';
 
-export interface Booking {
+export interface Booking extends ServiceOptions {
   id: string;
   status: BookingStatus;
   vehicleType: VehicleType;
@@ -24,13 +25,13 @@ export interface Booking {
   destination: string;
   scheduledAt: string;
   passengers: number;
-  estimatedPrice: number;
+  estimatedPrice: number | null;
   notes: string | null;
   createdAt: string;
 }
 
 export interface EstimateItem {
   vehicleType: VehicleType;
-  price: number;
-  km: number;
+  price: number | null;
+  km: number | null;
 }

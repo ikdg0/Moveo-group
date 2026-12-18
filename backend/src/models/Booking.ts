@@ -11,7 +11,9 @@ export interface IBooking extends Document {
   destinationText: string;
   scheduledAt: Date;
   passengers: number;
-  estimatedPrice: number;
+  service: string;
+  hours?: number;
+  estimatedPrice: number | null;
   notes?: string;
   createdAt: Date;
 }
@@ -25,7 +27,9 @@ const BookingSchema = new Schema<IBooking>(
     destinationText: { type: String, required: true, maxlength: 255 },
     scheduledAt:     { type: Date, required: true },
     passengers:      { type: Number, required: true, min: 1, max: 8, default: 1 },
-    estimatedPrice:  { type: Number, required: true },
+    service:         { type: String, default: "transfer" },
+    hours:           Number,
+    estimatedPrice:  { type: Number, default: null },
     notes:           { type: String, maxlength: 2000 },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
