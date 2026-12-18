@@ -14,7 +14,7 @@ interface Props {
 export function ScreenContainer({ children, scroll = false, padded = true, style, edges = ['top', 'left', 'right'] }: Props): React.ReactElement {
   const { color, spacing } = useTheme();
   const inner = (
-    <View style={[{ flex: 1 }, padded && { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg }, style]}>
+    <View style={[scroll ? { flexGrow: 1 } : { flex: 1 }, padded && { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg }, style]}>
       {children}
     </View>
   );

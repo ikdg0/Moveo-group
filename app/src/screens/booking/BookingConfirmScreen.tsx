@@ -1,3 +1,6 @@
+import * as Haptics from 'expo-haptics';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/types';
 import { services, fare } from '../../constants/services';
 import React, { useState } from 'react';
 import { Alert, View, Text } from 'react-native';
@@ -55,9 +58,8 @@ export function BookingConfirmScreen({ navigation, route }: Props): React.ReactE
         vehicleType: route.params.vehicleType,
         notes:       notes.trim() || undefined,
       });
-      navigation.getParent()?.navigate('Main', { screen: 'History' });
-      Alert.alert(booking.status === 'pending' ? 'Demande de devis enregistrée' : 'Réservation confirmée',
-        booking.status === 'pending' ? 'Votre course reste à confirmer par Moveo.' : 'Retrouvez votre trajet dans Mes courses.');
+      navigation.getParent<NativeStackNavigationProp<RootStackParamList>>()?.replace('Receipt', {booking});
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (e) {
       Alert.alert('Erreur', apiErrorMessage(e));
     } finally {
@@ -92,7 +94,7 @@ export function BookingConfirmScreen({ navigation, route }: Props): React.ReactE
 
       <View style={{ backgroundColor: color.surfaceElevated, borderColor: color.gold, borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, marginBottom: spacing.lg, gap: spacing.xs }}>
         <Text style={{ color: color.muted, fontSize: font.size.xs, letterSpacing: 2, textTransform: 'uppercase' }}>Total estimé</Text>
-        <Text style={{ color: color.gold, fontSize: font.size.xxl, fontWeight: font.weight.bold }}>{fare(route.params.estimatedPrice)}</Text>
+        <Text style={{ color: color.gold, fontSize: 31, fontFamily: font.display }}>{fare(route.params.estimatedPrice)}</Text>
         <Text style={{ color: color.muted, fontSize: font.size.xs }}>{route.params.estimatedPrice == null ? 'Cette demande ne confirme pas encore votre course.' : 'Le tarif final sera confirmé par Moveo.'}</Text>
       </View>
 

@@ -6,7 +6,8 @@ import { Pressable, View, Text } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { StepBar } from '../../components/StepBar';
+import { Artwork, Reveal } from '../../components/FleetHero';
+import * as Haptics from 'expo-haptics';
 import { Loader } from '../../components/Loader';
 import { ErrorState } from '../../components/ErrorState';
 import { useTheme } from '../../hooks/useTheme';
@@ -21,62 +22,131 @@ type Props = NativeStackScreenProps<BookingStackParamList, 'VehicleSelection'>;
 export function VehicleSelectionScreen({ navigation, route }: Props): React.ReactElement {
   const { color, font, radius, spacing } = useTheme();
   const [estimates, setEstimates] = useState<EstimateItem[] | null>(null);
-  const [error,     setError]     = useState<string | null>(null);
-  const [loading,   setLoading]   = useState(true);
-  const [selected,  setSelected]  = useState<VehicleType | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<VehicleType | null>(null);
 
   const fetchEstimates = useCallback(async () => {
-    setSelected(null); setLoading(true); setError(null);
-    try { setEstimates(await bookingsApi.estimate({ service: route.params.service, hours: route.params.hours, origin: route.params.origin, destination: route.params.destination, passengers: route.params.passengers })); }
-    catch (e) { setError(apiErrorMessage(e)); }
-    finally { setLoading(false); }
+    setSelected(null);
+    setLoading(true);
+    setError(null);
+    try {
+      setEstimates(
+        await bookingsApi.estimate({
+          service: route.params.service,
+          hours: route.params.hours,
+          origin: route.params.origin,
+          destination: route.params.destination,
+          passengers: route.params.passengers,
+        }),
+      );
+    } catch (e) {
+      setError(apiErrorMessage(e));
+    } finally {
+      setLoading(false);
+    }
   }, [route.params]);
 
-  useFocusEffect(useCallback(() => { void fetchEstimates(); }, [fetchEstimates]));
+  useFocusEffect(
+    useCallback(() => {
+      void fetchEstimates();
+    }, [fetchEstimates]),
+  );
 
   if (loading) return <Loader />;
-  if (error)   return <ScreenContainer><ErrorState message={error} onRetry={fetchEstimates} /></ScreenContainer>;
+  if (error)
+    return (
+      <ScreenContainer>
+        <ErrorState message={error} onRetry={fetchEstimates} />
+      </ScreenContainer>
+    );
 
-  const priceOf = (t: VehicleType) => estimates?.find((e) => e.vehicleType === t)?.price ?? null;
-
+  const choices = VEHICLES.filter(
+    (v) => v.capacity >= route.params.passengers && estimates?.some((e) => e.vehicleType === v.type),
+  );
+  const active = choices.find((v) => v.type === selected) ?? choices[0];
+  const date = new Date(route.params.scheduledAt);
+  if (!active)
+    return (
+      <ScreenContainer>
+        <ErrorState message="Aucun véhicule disponible." onRetry={fetchEstimates} />
+      </ScreenContainer>
+    );
+  const price = (type: VehicleType) => estimates?.find((e) => e.vehicleType === type)?.price ?? null;
   return (
-    <ScreenContainer scroll edges={['left','right','bottom']}>
-      <StepBar current={3} labels={['Départ', 'Détails', 'Véhicule', 'Confirmation']} />
-      <View style={{ paddingTop: spacing.lg, paddingBottom: spacing.lg, gap: spacing.xs }}>
-        <Text style={{ color: color.text, fontSize: font.size.xl, fontWeight: font.weight.bold }}>Choisissez votre véhicule</Text>
-        <Text style={{ color: color.muted, fontSize: font.size.md }}>{estimates?.[0]?.km != null ? estimates[0].km.toFixed(1) + ' km · Tarifs indicatifs' : 'Moveo vous communiquera le tarif avant confirmation.'}</Text>
-      </View>
-      <View style={{ gap: spacing.md }}>
-        {VEHICLES.filter(v => v.capacity >= route.params.passengers).map((v) => {
-          const isSelected = selected === v.type;
-          const disabled   = route.params.passengers > v.capacity;
+    <ScreenContainer scroll edges={['left', 'right', 'bottom']}>
+      <Text style={{ fontFamily: font.display, fontSize: 32, color: color.text }}>Votre véhicule</Text>
+      <Text style={{ fontSize: 16, color: color.text }}>
+        {route.params.origin} → {route.params.destination}
+      </Text>
+      <Text style={{ color: color.muted, marginTop: 5 }}>
+        {date.toLocaleString('fr-BE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}{' '}
+        · {route.params.passengers} passager{route.params.passengers > 1 ? 's' : ''}
+      </Text>
+      <Reveal key={active.type}>
+        <View style={{ overflow: 'hidden', marginVertical: 12, borderRadius: radius.lg }}>
+          <Artwork name={active.type} />
+        </View>
+      </Reveal>
+      <Text style={{ textAlign: 'center', color: color.muted, marginBottom: 14 }}>
+        {active.examples} ou similaire
+      </Text>
+      <View style={{ gap: 10 }}>
+        {choices.map((v) => {
+          const chosen = active.type === v.type;
           return (
-            <Pressable accessibilityRole="radio" accessibilityState={{selected:isSelected}} key={v.type} disabled={disabled} onPress={() => setSelected(v.type)}
-              style={({ pressed }) => ({
-                flexDirection: 'row', backgroundColor: isSelected ? color.surfaceElevated : color.surface,
-                borderColor: isSelected ? color.gold : color.border, borderWidth: 1, borderRadius: radius.lg,
-                padding: spacing.lg, gap: spacing.md, opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
-              })}>
-              <View style={{ flex: 1, gap: 4 }}>
-                <Ionicons name={v.type === 'minibus' ? 'bus-outline' : 'car-sport-outline'} size={26} color={color.gold} />
-                <Text style={{ color: color.text, fontSize: font.size.lg, fontWeight: font.weight.semibold }}>{v.name}</Text>
-                <Text style={{ color: color.muted, fontSize: font.size.sm }}>{v.tagline}</Text>
-                <Text style={{ color: color.muted, fontSize: font.size.xs, marginTop: spacing.xs }}>{v.examples}</Text>
-                <Text style={{ color: color.muted, fontSize: font.size.xs }}>
-                  Jusqu'à {v.capacity} passager{v.capacity > 1 ? 's' : ''}{disabled ? ' · capacité insuffisante' : ''}
+            <Pressable
+              key={v.type}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: chosen }}
+              onPress={() => {
+                setSelected(v.type);
+                void Haptics.selectionAsync().catch(() => {});
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                borderWidth: 1,
+                borderColor: chosen ? color.gold : color.border,
+                backgroundColor: chosen ? color.surfaceElevated : color.surface,
+                borderRadius: radius.md,
+                padding: 10,
+              }}
+            >
+              <View style={{ width: '26%', overflow: 'hidden', borderRadius: 8 }}>
+                <Artwork name={v.type} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: font.display, fontSize: 19, color: color.text }}>{v.name}</Text>
+                <Text style={{ fontSize: 14, color: color.muted }}>
+                  {v.capacity} places · {fare(price(v.type))}
                 </Text>
               </View>
-              <View style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
-                <Text style={{ color: color.gold, fontSize: font.size.lg, fontWeight: font.weight.bold }}>{fare(priceOf(v.type))}</Text>
-                <Text style={{ color: color.muted, fontSize: font.size.xs, letterSpacing: 1, textTransform: 'uppercase' }}>{isSelected ? 'Choisi' : 'Choisir'}</Text>
-              </View>
+              <Ionicons
+                name={chosen ? 'checkmark-circle' : 'ellipse-outline'}
+                size={24}
+                color={chosen ? color.gold : color.muted}
+              />
             </Pressable>
           );
         })}
       </View>
-      <PrimaryButton label={selected ? 'Continuer' : 'Sélectionnez un véhicule'} disabled={!selected}
-        onPress={() => selected && navigation.navigate('BookingConfirm', { ...route.params, vehicleType: selected, estimatedPrice: priceOf(selected) })}
-        style={{ marginTop: spacing.xl }} />
+      <Text style={{ color: color.muted, marginVertical: spacing.md }}>
+        {price(active.type) == null
+          ? 'Moveo vous communiquera le tarif avant confirmation.'
+          : 'Tarifs estimés pour ce trajet.'}
+      </Text>
+      <PrimaryButton
+        label={'Continuer · ' + active.name}
+        onPress={() =>
+          navigation.navigate('BookingConfirm', {
+            ...route.params,
+            vehicleType: active.type,
+            estimatedPrice: price(active.type),
+          })
+        }
+      />
     </ScreenContainer>
   );
 }

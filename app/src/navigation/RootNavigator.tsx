@@ -1,3 +1,4 @@
+import { ReceiptScreen } from '../screens/booking/ReceiptScreen';
 import React, { useEffect } from 'react';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -34,6 +35,7 @@ export function RootNavigator(): React.ReactElement {
       {status === 'authenticated' ? (
         <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
           <Stack.Screen name="Main"    component={MainTabsNavigator} />
+          <Stack.Screen name="Receipt" component={ReceiptScreen} options={{animation:'fade'}} />
           <Stack.Screen name="Booking" component={BookingNavigator} options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         </Stack.Navigator>
       ) : (

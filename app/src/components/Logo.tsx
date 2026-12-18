@@ -10,9 +10,21 @@ export function Logo({ size = 'md' }: Props): React.ReactElement {
   const { color, font } = useTheme();
   const dim = size === 'lg' ? 44 : size === 'md' ? 32 : 24;
   return (
-    <View style={styles.row}>
-      <Image source={require('../../assets/logo.png')} style={{width: dim, height: dim, borderRadius: dim / 2}} />
-      <Text style={[styles.wordmark, { fontSize: size === 'lg' ? 26 : size === 'md' ? 20 : 16, color: color.gold, fontWeight: font.weight.bold }]}>
+    <View style={[styles.row, { alignSelf: 'center', marginVertical: 16 }]}>
+      <Image
+        source={require('../../assets/logo.png')}
+        style={{ width: dim, height: dim, borderRadius: dim / 2 }}
+      />
+      <Text
+        style={[
+          styles.wordmark,
+          {
+            fontSize: size === 'lg' ? 26 : size === 'md' ? 20 : 16,
+            color: color.gold,
+            fontFamily: font.display,
+          },
+        ]}
+      >
         MOVEO
       </Text>
     </View>
@@ -20,6 +32,6 @@ export function Logo({ size = 'md' }: Props): React.ReactElement {
 }
 
 const styles = StyleSheet.create({
-  row:      { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   wordmark: { letterSpacing: 4 },
 });

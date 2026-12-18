@@ -1,3 +1,4 @@
+import type { Booking } from '../api/types';
 import { NavigatorScreenParams } from '@react-navigation/native';
 import { ServiceOptions } from '../constants/services';
 import { VehicleType } from '../constants/vehicles';
@@ -34,6 +35,7 @@ export type MainTabsParamList = {
 };
 
 export type RootStackParamList = {
+  Receipt: {booking: Booking};
   Main: NavigatorScreenParams<MainTabsParamList>;
   Booking: NavigatorScreenParams<BookingStackParamList>;
 };

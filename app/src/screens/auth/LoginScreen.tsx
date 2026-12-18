@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { Alert, View, Text } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenContainer } from '../../components/ScreenContainer';
-import { Logo } from '../../components/Logo';
 import { TextField } from '../../components/TextField';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { useTheme } from '../../hooks/useTheme';
@@ -30,11 +29,8 @@ export function LoginScreen({ navigation }: Props): React.ReactElement {
 
   return (
     <ScreenContainer scroll>
-      <View style={{ paddingTop: spacing.xxl, paddingBottom: spacing.xl }}>
-        <Logo size="lg" />
-      </View>
       <FleetHero />
-      <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: font.weight.bold }}>Bon retour</Text>
+      <Text style={{ color: color.text, fontSize: 31, fontFamily: font.display }}>Bon retour</Text>
       <Text style={{ color: color.muted, fontSize: font.size.md, marginTop: spacing.xs, marginBottom: spacing.xl }}>Connectez-vous à votre compte Moveo.</Text>
 
       <View style={{ gap: spacing.md, marginBottom: spacing.xl }}>

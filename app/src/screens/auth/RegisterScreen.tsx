@@ -42,7 +42,7 @@ export function RegisterScreen({ navigation }: Props): React.ReactElement {
       <View style={{ paddingTop: spacing.xxl, paddingBottom: spacing.xl }}>
         <Logo size="lg" />
       </View>
-      <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: font.weight.bold }}>Créer mon compte</Text>
+      <Text style={{ color: color.text, fontSize: 31, fontFamily: font.display }}>Créer mon compte</Text>
       <Text style={{ color: color.muted, fontSize: font.size.md, marginTop: spacing.xs, marginBottom: spacing.xl }}>Rejoignez Moveo en quelques secondes.</Text>
 
       <View style={{ gap: spacing.md, marginBottom: spacing.xl }}>

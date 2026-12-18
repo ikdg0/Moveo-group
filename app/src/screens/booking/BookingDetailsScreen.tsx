@@ -36,7 +36,7 @@ export function BookingDetailsScreen({ navigation, route }: Props): React.ReactE
     <ScreenContainer scroll edges={['left','right','bottom']}>
       <StepBar current={2} labels={['Départ', 'Détails', 'Véhicule', 'Confirmation']} />
       <View style={{ paddingTop: spacing.lg, paddingBottom: spacing.lg, gap: spacing.xs }}>
-        <Text style={{ color: color.text, fontSize: font.size.xl, fontWeight: font.weight.bold }}>Détails du trajet</Text>
+        <Text style={{ color: color.text, fontSize: 29, fontFamily: font.display }}>Détails du trajet</Text>
         <Text style={{ color: color.muted, fontSize: font.size.md }}>Quand et où ?</Text>
       </View>
 

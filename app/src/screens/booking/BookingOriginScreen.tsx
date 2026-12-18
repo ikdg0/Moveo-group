@@ -26,7 +26,7 @@ export function BookingOriginScreen({ navigation, route }: Props): React.ReactEl
       <StepBar current={1} labels={['Départ', 'Détails', 'Véhicule', 'Confirmation']} />
       <View style={{ paddingTop: spacing.lg, paddingBottom: spacing.xl, gap: spacing.xs }}>
         <Text style={{ color: color.gold, fontSize: font.size.xs, letterSpacing: 2, textTransform: 'uppercase' }}>{services[route.params?.service ?? 'transfer']}</Text>
-        <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: font.weight.bold }}>Point de départ</Text>
+        <Text style={{ color: color.text, fontSize: 31, fontFamily: font.display }}>Point de départ</Text>
         <Text style={{ color: color.muted, fontSize: font.size.md }}>Saisissez l'adresse complète.</Text>
       </View>
       <View style={{ gap: spacing.md, marginBottom: spacing.xl }}>

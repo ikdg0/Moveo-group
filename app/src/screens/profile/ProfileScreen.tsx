@@ -53,7 +53,7 @@ export function ProfileScreen(): React.ReactElement {
     <ScreenContainer scroll>
       {/* En-tête profil */}
       <View style={{ paddingTop: spacing.lg, paddingBottom: spacing.lg, gap: spacing.xs }}>
-        <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: font.weight.bold }}>Profil</Text>
+        <Text style={{ color: color.text, fontSize: 31, fontFamily: font.display }}>Profil</Text>
         <Text style={{ color: color.muted, fontSize: font.size.md }}>Vos informations personnelles.</Text>
       </View>
 

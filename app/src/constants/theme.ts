@@ -22,13 +22,13 @@ export interface ColorPalette {
 
 export const darkColors: ColorPalette = {
   primary:         '#0A0A0A',
-  gold:            '#C8A96A',
+  gold:            '#E2C699',
   goldDim:         '#9C8554',
   surface:         '#161616',
   surfaceElevated: '#1F1F1F',
   border:          '#2A2A2A',
-  text:            '#FFFFFF',
-  muted:           '#888888',
+  text:            '#FAF7F1',
+  muted:           '#B7B3AC',
   success:         '#3FB984',
   danger:          '#E5484D',
   onGold:          '#0A0A0A',
@@ -37,7 +37,7 @@ export const darkColors: ColorPalette = {
 
 export const lightColors: ColorPalette = {
   primary:         '#FAFAFA',
-  gold:            '#C8A96A',
+  gold:            '#84602B',
   goldDim:         '#9C8554',
   surface:         '#FFFFFF',
   surfaceElevated: '#F0F0F0',
@@ -46,7 +46,7 @@ export const lightColors: ColorPalette = {
   muted:           '#6B6B6B',
   success:         '#2D9B68',
   danger:          '#CC2B30',
-  onGold:          '#0A0A0A',
+  onGold:          '#FFFFFF',
   background:      '#FAFAFA',
 };
 
@@ -68,6 +68,7 @@ export const spacing = {
 } as const;
 
 export const font = {
+  display: 'Moveo',
   size: {
     xs: 12,
     sm: 13,

@@ -15,7 +15,7 @@ export function SupportScreen(): React.ReactElement {
   return (
     <ScreenContainer scroll>
       <View style={{ paddingTop: spacing.lg, paddingBottom: spacing.xl, gap: spacing.xs }}>
-        <Text style={{ color: color.text, fontSize: font.size.xxl, fontWeight: font.weight.bold }}>Contacter Moveo</Text>
+        <Text style={{ color: color.text, fontSize: 31, fontFamily: font.display }}>Contacter Moveo</Text>
         <Text style={{ color: color.muted, fontSize: font.size.md }}>Nous sommes à votre disposition.</Text>
       </View>
 
